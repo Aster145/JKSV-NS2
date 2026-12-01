@@ -1,181 +1,45 @@
 # JKSV-NS2
 
-Switch 2 / kaiHEN 版本的 JKSV，当前版本 **1.0.1**。
+Nintendo Switch 2 存档管理工具 · A save manager for Nintendo Switch 2
 
-- 原版作者：[J-D-K（JK）](https://github.com/J-D-K/JKSV)
-- NS2 移植与维护：**果冻扭扭**
-- 哔哩哔哩账号：**果冻扭扭扭**
+[简体中文](#简体中文) · [English](#english) · [下载 / Downloads](https://github.com/Aster145/JKSV-NS2/releases/latest)
 
-## 下载与使用
+## 简体中文
 
-在本仓库 [Releases](https://github.com/Aster145/JKSV-NS2/releases) 下载 NRO 或 SD 卡安装包。
-安装包解压到 SD 卡根目录，程序位于 `sdmc:/switch/JKSV-NS2/JKSV-NS2.nro`。
-日志 `JKSV-NS2.log` 保存到 NRO 同目录。备份仍位于 `sdmc:/JKSV/`。
+JKSV-NS2 是 [J-D-K（JK）的 JKSV](https://github.com/J-D-K/JKSV) 在 Switch 2 / kaiHEN 上的移植版，由果冻扭扭维护。可以把游戏存档备份到 SD 卡，从备份恢复存档，也可以通过局域网 FTP 把备份传到电脑。
 
-- 默认简体中文，可在设置中切换 English / 日本語，重启生效。
-- 工具菜单提供 FTP 服务：端口 **1337**，匿名登录、被动模式，根目录为 SD 卡。
-- FTP 仅在该页面打开时运行，按 B 停止并返回；支持中文和带空格目录、上传下载、续传、改名及文件管理。
-- 关于页面保留原作者、维护者、B 站账号和原项目致谢。
-- 游戏封面从主机系统读取。系统未提供可用封面时，列表显示带编号的占位图。
-- 启动时优先使用 SDL 加速渲染，初始化失败会尝试软件渲染。遇到花屏时，可按住左肩键 L 启动，直接使用软件渲染。
+### 安装与使用
 
-## 构建与验证
+1. 下载公开版 **1.0.1** 的 [SD 卡安装包](https://github.com/Aster145/JKSV-NS2/releases/download/v1.0.1/JKSV-NS2-1.0.1.zip)，把里面的 `switch` 文件夹合并到 SD 卡根目录。升级时也可以只替换 [NRO 程序文件](https://github.com/Aster145/JKSV-NS2/releases/download/v1.0.1/JKSV-NS2-1.0.1.nro)。
+2. 在 kaiHEN 自制软件菜单中打开 **JKSV-NS2**。标准安装位置是 `sdmc:/switch/JKSV-NS2/JKSV-NS2.nro`。备份保存在 `sdmc:/JKSV/`，程序日志 `JKSV-NS2.log` 在 NRO 旁边。
+3. **1.0.1 的界面语言**默认为简体中文。进入「设置 → 界面语言」，按 **A** 可切换简体中文、英语或日语，重启 JKSV 后生效。
 
-本仓库直接包含修改后的 `Libraries/FsLib` 和 `Libraries/SDLLib`，无需初始化 submodule。
-必须使用匹配当前 newlib ABI 的重编 `libounce_core.a`，详见 [构建说明](BUILDING-NS2.txt)。
-发行构建关闭 curl/remote；FTP 服务独立于这两个编译开关。
+**FTP 传输。** 打开「工具 → FTP 服务」，在同一局域网的电脑上连接页面显示的地址。使用端口 **1337**、匿名登录和被动模式。FTP 根目录对应 SD 卡根目录，打开 `/JKSV/` 就能找到备份。按 **B** 退出 FTP 页面并停止服务。
 
-1.0.1 采用 IconTest04 的图标读取和渲染代码。该测试版已在 Switch 2 上确认首屏正常。
+**游戏封面与显示。** JKSV 从主机系统读取游戏封面。系统没有返回可用封面时会显示编号占位图。启动时优先使用加速渲染，如遇花屏，可按住左肩键 **L** 启动，使用软件渲染。
 
-## 许可与来源
+### 构建与致谢
 
-保留原版 GPL-3.0 许可与第三方素材致谢，见 [LICENSE](LICENSE)。
-这是基于原项目源码的独立 NS2 版本；上游基线记录在 [UPSTREAM.json](UPSTREAM.json)。
+使用 devkitPro、ounce-devkit 和与当前 newlib ABI 匹配的 `libounce_core.a`。仓库已包含修改后的 FsLib 和 SDLLib。发行版关闭 curl 和远程云存储，SD 卡 FTP 服务可独立使用。[构建说明](BUILDING-NS2.txt) · [上游版本记录](UPSTREAM.json)
 
----
+原版作者为 [J-D-K（JK）](https://github.com/J-D-K/JKSV)。Switch 2 版由**果冻扭扭**维护，哔哩哔哩账号为**果冻扭扭扭**。感谢 Iguniisu 的原图标、Twemoji 图形、yellows8 的系统字体示例，以及 JKSV 的翻译贡献者。[JKSV 许可证（GPL-3.0）](LICENSE) · [Twemoji 许可（CC BY 4.0）](https://creativecommons.org/licenses/by/4.0/) · [支持原作者](https://ko-fi.com/W7W51JF9W6)
 
-## 原版项目说明
+## English
 
-# JKSV Rewrite
-<p align="center">
-  <a href="https://github.com/J-D-K/JKSV">
-    <img alt="Language" src="https://img.shields.io/github/languages/top/J-D-K/JKSV?style=for-the-badge">
-  </a>
-  <a href="https://github.com/J-D-K/JKSV/stargazers">
-    <img alt="GitHub stars" src="https://img.shields.io/github/stars/J-D-K/JKSV?style=for-the-badge">
-  </a>
-  <a href="https://github.com/J-D-K/JKSV/network/members">
-    <img alt="GitHub forks" src="https://img.shields.io/github/forks/J-D-K/JKSV?style=for-the-badge">
-  </a>
-  <a href="https://github.com/J-D-K/JKSV/releases">
-    <img alt="GitHub downloads" src="https://img.shields.io/github/downloads/J-D-K/JKSV/total?style=for-the-badge">
-  </a>
-  <a href="https://github.com/J-D-K/JKSV/releases/latest">
-    <img alt="GitHub release" src="https://img.shields.io/github/v/release/J-D-K/JKSV?style=for-the-badge">
-  </a>
-  <a href="https://github.com/J-D-K/JKSV/blob/master/LICENSE">
-    <img alt="License" src="https://img.shields.io/github/license/J-D-K/JKSV?style=for-the-badge">
-  </a>
-</p>
+JKSV-NS2 is a Switch 2 port of [JKSV by J-D-K (JK)](https://github.com/J-D-K/JKSV), maintained by 果冻扭扭 for kaiHEN. Back up game saves to an SD card, restore a backup, or transfer saves to a computer over FTP on your local network.
 
----
+### Installation and use
 
-<p align="center">
-	If you appreciate my work, or if JKSM or JKSV has gotten you out of a jam, please consider supporting development through a donation. Any contribution is appreciated, but never required! Creating and maintaining these tools takes a lot of time and effort.
-</p>
-<p align="center">
-	<a href='https://ko-fi.com/W7W51JF9W6' target='_blank'><img height='42' style='border:px;height:42px;' src='https://storage.ko-fi.com/cdn/kofi3.png?v=6' border='0' alt='Support me for the countless hours I poured into JKSV' /></a>
-</p>
+1. Download the [SD card package for release **1.0.1**](https://github.com/Aster145/JKSV-NS2/releases/download/v1.0.1/JKSV-NS2-1.0.1.zip) and merge its `switch` folder into the root of your SD card. To upgrade an existing installation, you can also replace just the [NRO file](https://github.com/Aster145/JKSV-NS2/releases/download/v1.0.1/JKSV-NS2-1.0.1.nro).
+2. Open **JKSV-NS2** from the kaiHEN homebrew menu. The package installs the app at `sdmc:/switch/JKSV-NS2/JKSV-NS2.nro`. Backups are stored in `sdmc:/JKSV/`. The app writes `JKSV-NS2.log` next to the NRO.
+3. **Version 1.0.1 starts in Simplified Chinese.** Open **设置** (Settings), find **界面语言** (Interface language), and press **A** to select Simplified Chinese, English, or Japanese. Restart JKSV to apply your choice.
 
-## Rewritten from the ground up:
+**FTP transfers.** Open the FTP server from the Extras menu. Connect to the address shown on screen from a computer on the same local network. Use port **1337**, anonymous login, and passive mode. The FTP root is the root of the SD card. Open `/JKSV/` to find your backups. Press **B** to leave the FTP screen and stop the server.
 
-JKSV's rewrite makes improvements on the following:
-- **Clean up and modernize the codebase:** The original master branch code became a mess over time and is extremely difficult to navigate and maintain. 	
-- **Fully encapsulated design:** Everything is encapsulated via interfaces. This alone makes the rewrite easier to work with and **much**  less fragile in comparison to the original.
-- **Improved error logging:** The master branch did an extremely poor job at logging errors. The rewrite corrects this greatly. Each error is logged with the file, line, and column making errors and bugs easier to track down.
-- **Designed with translations in mind:** Unlike the original, translations weren't a feature that were tacked on later. This also made the original difficult to maintain.
-- **Use standard formats:** JKSV originally used a custom file parser for data files. This has been removed in favor of JSON using libjson-c.
-- **Uses [FsLib](https://github.com/J-D-K/FsLib):**
-	- All file operations are handled using FsLib. FsLib is a C++ wrapper I wrote around libnx's FS API.
-	- FsLib also handles SD card redirection so libraries that depend on C standard I/O can read and write files to and from the SD card.
-- **Streamlined Google Drive login.**
-- **Improve WebDav Support and code.**
-- **Title Cache:** Titles found on the system are cached the same way [JKSM](https://github.com/J-D-K/JKSM) was. This improves boot time greatly on higher Switch firmware versions.
-	- The title cache is also **auto-invalidating**. No need to manually update it like JKSM on 3DS.
-- **Modern C++ design patterns and resource management:**
-	- **Polymorphism and state patterns** instead of scattered global variables and logic.
-	- **Smart pointers** to enure no memory leaks can occur.
-	- **C APIs wrapped in smart pointers and classes** to ensure proper cleanup.
-	- **Thread-pooled task system** Reduces overhead by reusing threads for tasks rather than creating and destroying them repeatedly.
-	- **SDL textures** are all wrapped and managed by a central texture manager.
+**Game icons and rendering.** The app reads game icons from the console and shows a numbered placeholder when the system cannot provide an icon. It tries accelerated rendering first. If the screen appears garbled, hold the **L** shoulder button while launching to select software rendering.
 
-JKSV's rewrite is a ground-up rewrite. It shares none of the original's code **at all**. **Everything** has been reworked and rewritten.
+### Building and credits
 
-## Features:
-- **Supports all save data types used on Nintendo Switch:**
-	- **Account** (User)
-	- **System**
-	- **BCAT**
-	- **Device / Shared**
-	- **Temporary**
-	- **Cache**
-	- **System BCAT**
-- **Export Options:**
-	- Standard, unpacked folders for editors.
-	- ZIP for better compatibility.
-		* **NOTE: ZIP is required and enforced for cloud backup!**
-- **All At Once:**
-	- JKSV can backup all the save data on the system or for individual users at once.
-- **Cloud Support:**
-	- If configured, JKSV currently supports:
-		- **Google Drive**
-		- **WebDav**
-	- JKSV can be configured to upload these automatically.
-- **Create Save Data:**
-	- JKSV can create save data for any title on your system  by **itself**. No need to start a game to import data for it.
-	- JKSV can create save data for every title found on your system **at once** for a single user.
-- **SVI File Support:**
-	- Import and create save data for titles not installed on your system. 
-		- **NOTE: These are not properly installed to the system. Use at your own discretion!**
-- **Resize save data:**
-	- JKSV can extend save data to any size you would like. This is useful for games such as Minecraft.
-- **Cleanup Tools**
-	- JKSV features functions and tools to make cleanup less of a chore compared to Nintendo's Data Management and confirmation prompts:
-		- Just hold A for three seconds to:
-			- Delete save data for individual games.
-			- Delete all save data for a single user at once.
-- **Statistics:**
-	- View basic data and statistics about the save and title.
-- **Customizable:**
-	- JKSV features many options to customize it to your liking.
-- **Safety:**
-	- JKSV can require holding to complete destructive operations or be set to make quick automatic backups upon restoring backups.
+Building requires devkitPro, ounce-devkit, and a `libounce_core.a` built against the same newlib ABI as your compiler. The modified FsLib and SDLLib sources are included. The release build disables curl and remote cloud storage. The SD card FTP server works independently. [Build instructions](BUILDING-NS2.txt) · [Upstream revisions](UPSTREAM.json)
 
-## Remote Storage / Upload instructions.
-Detailed instructions for how to use JKSV's Google Drive and WebDav features can be found **[here](https://switch.hacks.guide/homebrew/jksv.html)**.
-
-## Building for Switch 2 (kaiHEN):
-
-1. Requires [devkitPro](https://devkitpro.org/), [ounce-devkit](https://github.com/ouncebrew/ounce-devkit) (20261114), and Python 3. Install ounce-devkit into the same `DEVKITPRO` used by the compiler. The three application/library Makefiles use `libounce/switch2_rules`; `-lnx` selects libounce and the Switch 2 overlay supplies OunceVK for SDL2's EGL renderer.
-
-2. Select Switch Development when installing or follow the instructions [here](https://devkitpro.org/wiki/Getting_Started) if you're not running Windows.
-
-3. Install the following libraries using pacman and/or devkitpro's MSYS2 installation:
-	- **switch-bzip2**
-	- **switch-curl**
-	- **switch-freetype**
-	- **switch-harfbuzz**
-	- **switch-libjpeg-turbo**
-	- **switch-libjson-c**
-	- **switch-libpng**
-	- **switch-libwebp**
-	- **switch-sdl2**
-	- **switch-sdl2_image**
-	- **switch-tinyxml2**
-	- **switch-zlib**
-4. Clone this private repository: `git clone https://github.com/Aster145/JKSV-NS2.git`. The modified FsLib and SDLLib sources are included directly.
-
-5. From a devkitPro shell (MSYS2 on Windows), run one of the following in the repository root. Ensure `python` is Python 3 and `DEVKITPRO` points to your SDK installation.
-
-```sh
-# Prepare the ABI-matched SDK directory as described in BUILDING-NS2.txt first.
-make -j6 ENABLE_CURL=0 ENABLE_REMOTE=0 LIBNX=/path/to/libounce-abi-overlay
-```
-
-The output is `JKSV-NS2.nro` (version 1.0.1). Load it through the kaiHEN homebrew environment. Switching the feature flags automatically rebuilds the application's objects; `ENABLE_CURL=0 ENABLE_REMOTE=1` is rejected. The build without curl/remote does not invoke `curl-config`, include curl headers, or link curl/tinyxml2. The SD-card FTP server is independent of those switches. `json-c` remains required for local configuration.
-
-Rendering tries accelerated + vsync, then accelerated, then software, and requires render-target textures in each mode. Startup and application messages share `JKSV-NS2.log` beside the NRO, using the launch path supplied by the loader.
-
-The Extras menu includes an FTP page and an About page. FTP starts on port 1337 while its page is open and stops when returning with B. Its root is the SD card; use anonymous login and passive mode. About credits original author J-D-K (JK), Switch 2 maintainer 果冻扭扭, and Bilibili account 果冻扭扭扭. The launcher title is JKSV-NS2 and the author field is 果冻扭扭. Simplified Chinese remains the default interface language, with English and Japanese available in settings after restarting.
-
-The original online updater is disabled on Switch 2 because it downloads Switch 1 releases and overwrites the running NRO. This private repository includes both modified library source trees directly; no submodule initialization is required.
-
-Compilation and linking do not establish runtime compatibility. Validate startup, rendering, accounts, save enumeration and backup on kaiHEN; use a test save for restore/create/resize/delete checks.
-
-## Credits and Thanks:
-* [Iguniisu](https://github.com/igniscitrinus) for the icon.
-	* Uses graphics from [Twemoji](https://github.com/twitter/twemoji) covered by the [Creative Commons License](https://creativecommons.org/licenses/by/4.0/legalcode)
-
-* [shared-font](https://github.com/switchbrew/switch-portlibs-examples) example by yellows8 for loading system font with Freetype.
-
-* Everyone that has contributed to translating and fixing the translations for JKSV. 
+[J-D-K (JK)](https://github.com/J-D-K/JKSV) created JKSV. **果冻扭扭** maintains this Switch 2 port and uses **果冻扭扭扭** on Bilibili. Thanks to Iguniisu for the original icon, Twemoji for the artwork, yellows8 for the system-font example, and everyone who translated JKSV. [JKSV license (GPL-3.0)](LICENSE) · [Twemoji license (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) · [Support the original author](https://ko-fi.com/W7W51JF9W6)
