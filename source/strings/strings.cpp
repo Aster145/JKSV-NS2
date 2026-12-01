@@ -133,12 +133,9 @@ const char *strings::get_by_name(std::string_view name, int index) noexcept
 static SetLanguage get_interface_language()
 {
 #if defined(__SWITCH2__)
-    switch (config::get_by_key(config::keys::INTERFACE_LANGUAGE))
-    {
-        case config::language::ENGLISH:            return SetLanguage_ENUS;
-        case config::language::JAPANESE:           return SetLanguage_JA;
-        case config::language::SIMPLIFIED_CHINESE: return SetLanguage_ZHCN;
-    }
+    const uint8_t value = config::get_by_key(config::keys::INTERFACE_LANGUAGE);
+    const auto &choice = config::language::CHOICES[config::language::find_choice_index(value)];
+    if (choice.value != config::language::SYSTEM) { return choice.locale; }
 #else
     if (config::get_by_key(config::keys::FORCE_ENGLISH)) { return SetLanguage_ENUS; }
 #endif

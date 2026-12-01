@@ -68,7 +68,7 @@ namespace
         CycleZip      = 16,
         CycleSortType = 17,
         ToggleJKSM    = 18,
-        CycleLanguage = 19,
+        SelectLanguage = 19,
         ToggleTrash   = 24,
         CycleScaling  = 25
     };
@@ -78,12 +78,12 @@ namespace
         std::array<int, CONFIG_KEY_ARRAY.size() - (JKSV_ENABLE_REMOTE ? 0 : 2)> settings{};
         size_t row{};
 #ifdef __SWITCH2__
-        settings[row++] = CycleLanguage;
+        settings[row++] = SelectLanguage;
 #endif
         for (int setting = 0; setting < static_cast<int>(CONFIG_KEY_ARRAY.size()); ++setting)
         {
 #ifdef __SWITCH2__
-            if (setting == CycleLanguage) { continue; }
+            if (setting == SelectLanguage) { continue; }
 #endif
 #if !JKSV_ENABLE_REMOTE
             if (setting == 5 || setting == 6) { continue; }
@@ -94,27 +94,15 @@ namespace
     }();
 
 #ifdef __SWITCH2__
-    struct LanguageChoice
+    const char *language_name(size_t index)
     {
-        uint8_t value;
-        const char *name;
-    };
-
-    constexpr std::array<LanguageChoice, config::language::COUNT> LANGUAGE_CHOICES = {{
-        {config::language::SYSTEM, nullptr},
-        {config::language::SIMPLIFIED_CHINESE, "简体中文"},
-        {config::language::ENGLISH, "English"},
-        {config::language::JAPANESE, "日本語"},
-    }};
+        const char *name = config::language::CHOICES[index].name;
+        return name ? name : strings::get_by_name(strings::names::INTERFACE_LANGUAGE, 2);
+    }
 
     size_t current_language_index()
     {
-        const uint8_t value = config::get_by_key(config::keys::INTERFACE_LANGUAGE);
-        for (size_t i = 0; i < LANGUAGE_CHOICES.size(); ++i)
-        {
-            if (LANGUAGE_CHOICES[i].value == value) { return i; }
-        }
-        return 0;
+        return config::language::find_choice_index(config::get_by_key(config::keys::INTERFACE_LANGUAGE));
     }
 #endif
 
@@ -141,13 +129,21 @@ void SettingsState::update()
     const bool xPressed     = input::button_pressed(HidNpadButton_X);
     const bool minusPressed = input::button_pressed(HidNpadButton_Minus);
 
+    m_controlGuide->update(hasFocus);
+#ifdef __SWITCH2__
+    if (m_selectingLanguage)
+    {
+        m_languageMenu->update(hasFocus);
+        if (aPressed || bPressed) { close_language_menu(aPressed); }
+        return;
+    }
+#endif
+
     m_settingsMenu->update(hasFocus);
     if (aPressed) { SettingsState::toggle_options(); }
     else if (xPressed) { SettingsState::reset_settings(); }
     else if (minusPressed) { SettingsState::create_push_description_message(); }
     else if (bPressed) { BaseState::deactivate(); }
-
-    m_controlGuide->update(hasFocus);
 }
 
 void SettingsState::sub_update() { m_controlGuide->sub_update(); }
@@ -157,7 +153,11 @@ void SettingsState::render()
     const bool hasFocus = BaseState::has_focus();
 
     m_renderTarget->clear(colors::TRANSPARENT);
+#ifdef __SWITCH2__
+    (m_selectingLanguage ? m_languageMenu : m_settingsMenu)->render(m_renderTarget, hasFocus);
+#else
     m_settingsMenu->render(m_renderTarget, hasFocus);
+#endif
     m_renderTarget->render(sdl::Texture::Null, 201, 91);
     m_controlGuide->render(sdl::Texture::Null, hasFocus);
 }
@@ -191,13 +191,11 @@ void SettingsState::update_menu_options()
 std::string SettingsState::format_option(int setting)
 {
 #ifdef __SWITCH2__
-    if (setting == CaseIndexes::CycleLanguage)
+    if (setting == CaseIndexes::SelectLanguage)
     {
-        const auto &choice = LANGUAGE_CHOICES[current_language_index()];
-        const char *name = choice.name ? choice.name : strings::get_by_name(strings::names::INTERFACE_LANGUAGE, 2);
         const char *format = strings::get_by_name(strings::names::INTERFACE_LANGUAGE, 0);
         // JKSV's bright red (#FF4444) marker works in both ordinary rows and the selected text scroller.
-        return "^" + stringutil::get_formatted_string(format, name) + "^";
+        return "^" + stringutil::get_formatted_string(format, language_name(current_language_index())) + "^";
     }
 #endif
 
@@ -287,7 +285,7 @@ void SettingsState::toggle_options()
         case CaseIndexes::CycleSortType: SettingsState::cycle_sort_type(); break;
         case CaseIndexes::ToggleJKSM:    SettingsState::toggle_jksm_mode(); break;
 #ifdef __SWITCH2__
-        case CaseIndexes::CycleLanguage: SettingsState::cycle_interface_language(); break;
+        case CaseIndexes::SelectLanguage: open_language_menu(); return;
 #endif
         case CaseIndexes::ToggleTrash:   SettingsState::toggle_trash_folder(); break;
         case CaseIndexes::CycleScaling:  SettingsState::cycle_anim_scaling(); break;
@@ -308,7 +306,7 @@ void SettingsState::create_push_description_message()
     const int selected = MENU_SETTINGS[m_settingsMenu->get_selected()];
     const char *description;
 #ifdef __SWITCH2__
-    if (selected == CaseIndexes::CycleLanguage)
+    if (selected == CaseIndexes::SelectLanguage)
     {
         description = strings::get_by_name(strings::names::INTERFACE_LANGUAGE, 1);
     }
@@ -343,11 +341,35 @@ void SettingsState::cycle_sort_type()
 }
 
 #ifdef __SWITCH2__
-void SettingsState::cycle_interface_language()
+void SettingsState::open_language_menu()
 {
-    const size_t next = (current_language_index() + 1) % LANGUAGE_CHOICES.size();
-    config::set_by_key(config::keys::INTERFACE_LANGUAGE, LANGUAGE_CHOICES[next].value);
-    config::save();
+    if (!m_languageMenu)
+    {
+        // All 17 choices fit in the panel at 18px, including the initially selected row.
+        m_languageMenu = ui::Menu::create(32, 10, 1000, 18, 555);
+        for (size_t i = 0; i < config::language::CHOICES.size(); ++i)
+        {
+            m_languageMenu->add_option(language_name(i));
+        }
+    }
+    m_languageMenu->set_selected(static_cast<int>(current_language_index()));
+    m_controlGuide = ui::ControlGuide::create(strings::get_by_name(strings::names::INTERFACE_LANGUAGE, 3));
+    m_selectingLanguage = true;
+}
+
+void SettingsState::close_language_menu(bool confirm)
+{
+    if (confirm)
+    {
+        const auto &choice = config::language::CHOICES[m_languageMenu->get_selected()];
+        config::set_by_key(config::keys::INTERFACE_LANGUAGE, choice.value);
+        config::save();
+        const int row = m_settingsMenu->get_selected();
+        m_settingsMenu->edit_option(row, format_option(CaseIndexes::SelectLanguage));
+        m_settingsMenu->set_selected(row);
+    }
+    m_selectingLanguage = false;
+    m_controlGuide = ui::ControlGuide::create(strings::get_by_name(strings::names::CONTROL_GUIDES, 3));
 }
 #endif
 

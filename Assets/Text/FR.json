@@ -1,8 +1,9 @@
 {
     "InterfaceLanguage": [
         "0: Langue de l’interface : %s",
-        "1: Appuyez sur [A] pour choisir la langue de la console, 简体中文, English ou 日本語. Redémarrez JKSV pour appliquer le changement.",
-        "2: Langue de la console"
+        "1: Appuyez sur [A] pour ouvrir la liste. Choisissez la langue de la console ou l’une des 16 langues proposées. Redémarrez JKSV pour appliquer le changement.",
+        "2: Langue de la console",
+        "3: [A] Confirmer   [B] Annuler"
     ],
     "AppletMode": [
         "0: *Attention* : Mode applet détecté. Un comportement inattendu peut se produire !"

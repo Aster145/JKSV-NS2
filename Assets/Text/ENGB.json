@@ -1,8 +1,9 @@
 {
     "InterfaceLanguage": [
         "0: Interface language: %s",
-        "1: Press [A] to choose the system language, 简体中文, English or 日本語. Restart JKSV to apply.",
-        "2: System language"
+        "1: Press [A] to open the list. Choose the system language or one of 16 language packs. Restart JKSV to apply.",
+        "2: System language",
+        "3: [A] Confirm   [B] Cancel"
     ],
     "AppletMode": [
         "0: *Warning*: Applet mode detected. Unexpected behavior may occur!"

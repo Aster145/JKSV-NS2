@@ -26,6 +26,10 @@ class SettingsState final : public BaseState
     private:
         /// @brief Menu for selecting and toggling settings.
         std::shared_ptr<ui::Menu> m_settingsMenu{};
+#ifdef __SWITCH2__
+        std::shared_ptr<ui::Menu> m_languageMenu{};
+        bool m_selectingLanguage{};
+#endif
 
         // These are pointers to strings this state uses constantly.
         const char *m_onOff[2]{};
@@ -71,8 +75,8 @@ class SettingsState final : public BaseState
         void cycle_sort_type();
 
 #ifdef __SWITCH2__
-        /// @brief Saves the next interface language; it takes effect on the next launch.
-        void cycle_interface_language();
+        void open_language_menu();
+        void close_language_menu(bool confirm);
 #endif
 
         /// @brief Toggles JKSM mode and calls the main menu to reinitialize the views.
