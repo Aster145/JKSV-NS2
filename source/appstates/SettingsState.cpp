@@ -73,15 +73,50 @@ namespace
         CycleScaling  = 25
     };
 
-    constexpr int setting_index(int menuIndex)
-    {
-        return !JKSV_ENABLE_REMOTE && menuIndex >= 5 ? menuIndex + 2 : menuIndex;
-    }
+    // Keep the setting IDs stable for actions and translations while arranging the visible rows.
+    constexpr auto MENU_SETTINGS = [] {
+        std::array<int, CONFIG_KEY_ARRAY.size() - (JKSV_ENABLE_REMOTE ? 0 : 2)> settings{};
+        size_t row{};
+#ifdef __SWITCH2__
+        settings[row++] = CycleLanguage;
+#endif
+        for (int setting = 0; setting < static_cast<int>(CONFIG_KEY_ARRAY.size()); ++setting)
+        {
+#ifdef __SWITCH2__
+            if (setting == CycleLanguage) { continue; }
+#endif
+#if !JKSV_ENABLE_REMOTE
+            if (setting == 5 || setting == 6) { continue; }
+#endif
+            settings[row++] = setting;
+        }
+        return settings;
+    }();
 
-    constexpr int menu_index(int settingIndex)
+#ifdef __SWITCH2__
+    struct LanguageChoice
     {
-        return !JKSV_ENABLE_REMOTE && settingIndex > 6 ? settingIndex - 2 : settingIndex;
+        uint8_t value;
+        const char *name;
+    };
+
+    constexpr std::array<LanguageChoice, config::language::COUNT> LANGUAGE_CHOICES = {{
+        {config::language::SYSTEM, nullptr},
+        {config::language::SIMPLIFIED_CHINESE, "简体中文"},
+        {config::language::ENGLISH, "English"},
+        {config::language::JAPANESE, "日本語"},
+    }};
+
+    size_t current_language_index()
+    {
+        const uint8_t value = config::get_by_key(config::keys::INTERFACE_LANGUAGE);
+        for (size_t i = 0; i < LANGUAGE_CHOICES.size(); ++i)
+        {
+            if (LANGUAGE_CHOICES[i].value == value) { return i; }
+        }
+        return 0;
     }
+#endif
 
 } // namespace
 
@@ -92,9 +127,8 @@ SettingsState::SettingsState()
     , m_controlGuide(ui::ControlGuide::create(strings::get_by_name(strings::names::CONTROL_GUIDES, 3)))
     , m_renderTarget(sdl::TextureManager::load(SECONDARY_TARGET, 1080, 555, SDL_TEXTUREACCESS_TARGET))
 {
-    SettingsState::load_settings_menu();
     SettingsState::load_extra_strings();
-    SettingsState::update_menu_options();
+    SettingsState::load_settings_menu();
 }
 
 //                      ---- Public functions ----
@@ -132,12 +166,9 @@ void SettingsState::render()
 
 void SettingsState::load_settings_menu()
 {
-    const char *option{};
-    for (int i = 0; (option = strings::get_by_name(strings::names::SETTINGS_MENU, i)); i++)
+    for (const int setting : MENU_SETTINGS)
     {
-#if !JKSV_ENABLE_REMOTE
-        if (i == 5 || i == 6) { continue; }
-#endif
+        std::string option = format_option(setting);
         m_settingsMenu->add_option(option);
     }
 }
@@ -151,58 +182,39 @@ void SettingsState::load_extra_strings()
 
 void SettingsState::update_menu_options()
 {
-    // These are the indexes that are a really simple toggle.
-    static constexpr std::array<int, 21> TOGGLE_INDEXES = {2,  3,  4,  5,  6,  7,  8,  9,  10, 11, 12,
-                                                           13, 14, 15, 18, 19, 20, 21, 22, 23, 24};
-
-    for (const int index : TOGGLE_INDEXES)
+    for (size_t row = 0; row < MENU_SETTINGS.size(); ++row)
     {
-#ifdef __SWITCH2__
-        if (index == CaseIndexes::CycleLanguage) { continue; }
-#endif
-#if !JKSV_ENABLE_REMOTE
-        if (index == 5 || index == 6) { continue; }
-#endif
-        const char *optionFormat = strings::get_by_name(strings::names::SETTINGS_MENU, index);
-        const uint8_t value      = config::get_by_key(CONFIG_KEY_ARRAY[index]);
-        const char *status       = SettingsState::get_status_text(value);
-        const std::string option = stringutil::get_formatted_string(optionFormat, status);
-        m_settingsMenu->edit_option(menu_index(index), option);
+        m_settingsMenu->edit_option(row, format_option(MENU_SETTINGS[row]));
     }
+}
 
+std::string SettingsState::format_option(int setting)
+{
 #ifdef __SWITCH2__
+    if (setting == CaseIndexes::CycleLanguage)
     {
-        static constexpr std::array<const char *, config::language::COUNT> LANGUAGE_NAMES = {
-            "简体中文", "English", "日本語"};
-        uint8_t language = config::get_by_key(config::keys::INTERFACE_LANGUAGE);
-        if (language >= config::language::COUNT) { language = config::language::SIMPLIFIED_CHINESE; }
+        const auto &choice = LANGUAGE_CHOICES[current_language_index()];
+        const char *name = choice.name ? choice.name : strings::get_by_name(strings::names::INTERFACE_LANGUAGE, 2);
         const char *format = strings::get_by_name(strings::names::INTERFACE_LANGUAGE, 0);
-        const std::string option = stringutil::get_formatted_string(format, LANGUAGE_NAMES[language]);
-        m_settingsMenu->edit_option(menu_index(CaseIndexes::CycleLanguage), option);
+        // JKSV's bright red (#FF4444) marker works in both ordinary rows and the selected text scroller.
+        return "^" + stringutil::get_formatted_string(format, name) + "^";
     }
 #endif
 
+    const char *format = strings::get_by_name(strings::names::SETTINGS_MENU, setting);
+    if (setting == CaseIndexes::ChangeWorkDir || setting == CaseIndexes::EditBlacklist) { return format; }
+    if (setting == CaseIndexes::CycleScaling)
     {
-        const char *zipCompFormat   = strings::get_by_name(strings::names::SETTINGS_MENU, CaseIndexes::CycleZip);
-        const uint8_t zipLevel      = config::get_by_key(CONFIG_KEY_ARRAY[CaseIndexes::CycleZip]);
-        const std::string zipOption = stringutil::get_formatted_string(zipCompFormat, zipLevel);
-        m_settingsMenu->edit_option(menu_index(CaseIndexes::CycleZip), zipOption);
+        return stringutil::get_formatted_string(format, config::get_animation_scaling());
     }
 
+    const uint8_t value = config::get_by_key(CONFIG_KEY_ARRAY[setting]);
+    if (setting == CaseIndexes::CycleZip) { return stringutil::get_formatted_string(format, value); }
+    if (setting == CaseIndexes::CycleSortType)
     {
-        const char *titleSortFormat      = strings::get_by_name(strings::names::SETTINGS_MENU, CaseIndexes::CycleSortType);
-        const uint8_t sortType           = config::get_by_key(CONFIG_KEY_ARRAY[CaseIndexes::CycleSortType]);
-        const char *typeText             = SettingsState::get_sort_type_text(sortType);
-        const std::string sortTypeOption = stringutil::get_formatted_string(titleSortFormat, typeText);
-        m_settingsMenu->edit_option(menu_index(CaseIndexes::CycleSortType), sortTypeOption);
+        return stringutil::get_formatted_string(format, get_sort_type_text(value));
     }
-
-    {
-        const char *scalingFormat       = strings::get_by_name(strings::names::SETTINGS_MENU, CaseIndexes::CycleScaling);
-        const double scaling            = config::get_animation_scaling();
-        const std::string scalingOption = stringutil::get_formatted_string(scalingFormat, scaling);
-        m_settingsMenu->edit_option(menu_index(CaseIndexes::CycleScaling), scalingOption);
-    }
+    return stringutil::get_formatted_string(format, get_status_text(value));
 }
 
 void SettingsState::change_working_directory()
@@ -265,7 +277,7 @@ void SettingsState::create_push_blacklist_edit()
 
 void SettingsState::toggle_options()
 {
-    const int selected = setting_index(m_settingsMenu->get_selected());
+    const int selected = MENU_SETTINGS[m_settingsMenu->get_selected()];
 
     switch (selected)
     {
@@ -293,7 +305,7 @@ void SettingsState::reset_settings()
 
 void SettingsState::create_push_description_message()
 {
-    const int selected      = setting_index(m_settingsMenu->get_selected());
+    const int selected = MENU_SETTINGS[m_settingsMenu->get_selected()];
     const char *description;
 #ifdef __SWITCH2__
     if (selected == CaseIndexes::CycleLanguage)
@@ -333,10 +345,8 @@ void SettingsState::cycle_sort_type()
 #ifdef __SWITCH2__
 void SettingsState::cycle_interface_language()
 {
-    uint8_t language = config::get_by_key(config::keys::INTERFACE_LANGUAGE);
-    if (language >= config::language::COUNT) { language = config::language::SIMPLIFIED_CHINESE; }
-    language = (language + 1) % config::language::COUNT;
-    config::set_by_key(config::keys::INTERFACE_LANGUAGE, language);
+    const size_t next = (current_language_index() + 1) % LANGUAGE_CHOICES.size();
+    config::set_by_key(config::keys::INTERFACE_LANGUAGE, LANGUAGE_CHOICES[next].value);
     config::save();
 }
 #endif

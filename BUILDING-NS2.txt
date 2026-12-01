@@ -1,4 +1,4 @@
-﻿JKSV-NS2 1.0.1
+﻿JKSV-NS2 1.0.2
 作者：果冻扭扭
 原版 JKSV 作者：J-D-K（JK）
 哔哩哔哩账号：果冻扭扭扭
@@ -21,9 +21,13 @@ FTP 根目录就是 SD 卡根目录，存档备份位于 /JKSV/，无需在前�
 同一时间支持一个客户端连接。
 
 界面与署名
-默认简体中文，设置里的“界面语言”可按 A 切换中文、English、日本語，重启生效。
+默认跟随主机系统语言，启动 JKSV 时读取。系统语言读取失败时使用英语。
+设置第一项“界面语言”用红色显示。按 A 依次选择跟随系统、简体中文、English 或日本語。
+选项会自动保存，重新启动 JKSV 后生效。
+从 1.0.1 升级时，旧的简体中文设置会转为跟随系统，旧的英语或日语选择会保留。
+如需固定简体中文，可在这一项重新选择。部分语言缺少的移植版文案会以英语显示。
 工具菜单中的“关于”显示原作者、NS2维护者、B站账号、原项目链接和致谢。
-应用名称 JKSV-NS2，版本1.0.1，启动器作者字段为果冻扭扭。
+应用名称 JKSV-NS2，版本1.0.2，启动器作者字段为果冻扭扭。
 图标保留 JKSV 造型和字样，主色更换为紫色与青绿色。
 
 游戏封面与画面显示
@@ -42,7 +46,7 @@ devkitA64 r29-3 / GCC15.2.0 / newlib4.5.0.20241231。
 先安装与该固定提交对应的 ounce-devkit；将已安装的 libounce 整个目录复制到独立目录，
 保留完整 include（含 external 头）、switch2_cpu.mk 及其他规则文件和许可证。
 仅用上一步重编结果替换独立目录中的 lib/libounce_core.a，然后在 JKSV 根目录执行：
-make -j6 ENABLE_CURL=0 ENABLE_REMOTE=0 BUILD=build-ns2-1.0.1 LIBNX=<独立libounce目录>
+make -j6 ENABLE_CURL=0 ENABLE_REMOTE=0 BUILD=build-ns2-1.0.2 LIBNX=<独立libounce目录>
 
 图标与致谢
 原图标：Iguniisu；包含 Twemoji（CC BY 4.0）图形，详见原README与原项目。

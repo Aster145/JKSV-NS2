@@ -1,4 +1,9 @@
 {
+    "InterfaceLanguage": [
+        "0: Interfacetaal: %s",
+        "1: Druk op [A] om de systeemtaal, 简体中文, English of 日本語 te kiezen. Start JKSV opnieuw om de wijziging toe te passen.",
+        "2: Systeemtaal"
+    ],
     "AppletMode": [
         "0: *Waarschuwing*: Applet-modus gedetecteerd. Onverwacht gedrag kan optreden!"
     ],

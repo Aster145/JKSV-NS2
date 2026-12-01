@@ -10,9 +10,10 @@
 #include "sys/defines.hpp"
 
 #include <array>
+#include <cstdio>
 #include <map>
+#include <memory>
 #include <string>
-#include <unordered_map>
 #include <zlib.h>
 
 namespace
@@ -41,29 +42,50 @@ namespace
 } // namespace
 
 // Definitions at bottom.
-static fslib::Path get_file_path();
+static SetLanguage get_interface_language();
+static bool load_language_file(SetLanguage language);
 static void replace_buttons_in_string(std::string &target);
 
 bool strings::initialize()
 {
-    const std::string stringPath = get_file_path().string();
-    logger::log("Interface language file: %s", stringPath.c_str());
+    const SetLanguage language = get_interface_language();
+#if defined(__SWITCH2__)
+    // Some language packs omit NS2-specific strings. Overlay their translations on US English.
+    if (!load_language_file(SetLanguage_ENUS)) { return false; }
+    if (language != SetLanguage_ENUS && !load_language_file(language))
+    {
+        logger::log("Could not load selected interface language; using US English");
+    }
+#else
+    if (!load_language_file(language)) { return false; }
+#endif
+    for (auto &[key, string] : s_stringMap) { replace_buttons_in_string(string); }
+    return true;
+}
+
+static bool load_language_file(SetLanguage language)
+{
+    fslib::Path path{"romfs:/Text"};
+    path /= PATH_ARRAY[language];
+    const std::string stringPath = path.string();
+    logger::log("Loading interface language file: %s", stringPath.c_str());
 
     // This is in the romfs, so fslib can't touch this.
-    std::FILE *textFile = std::fopen(stringPath.c_str(), "rb");
+    std::unique_ptr<std::FILE, decltype(&std::fclose)> textFile{std::fopen(stringPath.c_str(), "rb"), std::fclose};
     if (!textFile) { return false; }
 
     uLongf uncompressedSize{};
     uLongf compressedSize{};
-    const bool readFullSize = std::fread(&uncompressedSize, sizeof(uint32_t), 1, textFile) == 1;
-    const bool readCompSize = std::fread(&compressedSize, sizeof(uint32_t), 1, textFile) == 1;
+    const bool readFullSize = std::fread(&uncompressedSize, sizeof(uint32_t), 1, textFile.get()) == 1;
+    const bool readCompSize = std::fread(&compressedSize, sizeof(uint32_t), 1, textFile.get()) == 1;
     if (!readFullSize || !readCompSize) { return false; }
 
     auto readBuffer   = std::make_unique<sys::Byte[]>(compressedSize);
-    auto uncompBuffer = std::make_unique<sys::Byte[]>(uncompressedSize);
+    // json_tokener_parse expects a NUL after the decompressed JSON.
+    auto uncompBuffer = std::make_unique<sys::Byte[]>(uncompressedSize + 1);
     if (!readBuffer || !uncompBuffer) { return false; }
 
-    const bool goodRead = std::fread(readBuffer.get(), 1, compressedSize, textFile) == compressedSize;
+    const bool goodRead = std::fread(readBuffer.get(), 1, compressedSize, textFile.get()) == compressedSize;
     const bool decompressed =
         goodRead && uncompress(uncompBuffer.get(), &uncompressedSize, readBuffer.get(), compressedSize) == Z_OK;
     if (!goodRead || !decompressed) { return false; }
@@ -96,9 +118,6 @@ bool strings::initialize()
         json_object_iter_next(&stringIterator);
     }
 
-    // Loop through entire map and replace the buttons.
-    for (auto &[key, string] : s_stringMap) { replace_buttons_in_string(string); }
-
     return true;
 }
 
@@ -111,31 +130,26 @@ const char *strings::get_by_name(std::string_view name, int index) noexcept
     return findPair->second.c_str();
 }
 
-static fslib::Path get_file_path()
+static SetLanguage get_interface_language()
 {
-    static constexpr std::string_view PATH_BASE = "romfs:/Text";
-
-    fslib::Path returnPath{PATH_BASE};
 #if defined(__SWITCH2__)
-    // Read once at startup; changing this setting takes effect after restarting JKSV.
     switch (config::get_by_key(config::keys::INTERFACE_LANGUAGE))
     {
-        case config::language::ENGLISH:  returnPath /= PATH_ARRAY[SetLanguage_ENUS]; break;
-        case config::language::JAPANESE: returnPath /= PATH_ARRAY[SetLanguage_JA]; break;
-        default:                        returnPath /= PATH_ARRAY[SetLanguage_ZHCN]; break;
+        case config::language::ENGLISH:            return SetLanguage_ENUS;
+        case config::language::JAPANESE:           return SetLanguage_JA;
+        case config::language::SIMPLIFIED_CHINESE: return SetLanguage_ZHCN;
     }
 #else
+    if (config::get_by_key(config::keys::FORCE_ENGLISH)) { return SetLanguage_ENUS; }
+#endif
     uint64_t languageCode{};
     SetLanguage language{};
-
-    const bool forceEnglish = config::get_by_key(config::keys::FORCE_ENGLISH);
-    const bool codeError    = error::libnx(setGetLanguageCode(&languageCode));
-    const bool langError    = !codeError && error::libnx(setMakeLanguage(languageCode, &language));
-    if (forceEnglish || codeError || langError) { returnPath /= PATH_ARRAY[SetLanguage_ENUS]; }
-    else { returnPath /= PATH_ARRAY[language]; }
-#endif
-
-    return returnPath;
+    if (error::libnx(setGetLanguageCode(&languageCode)) || error::libnx(setMakeLanguage(languageCode, &language)) ||
+        static_cast<size_t>(language) >= PATH_ARRAY.size())
+    {
+        return SetLanguage_ENUS;
+    }
+    return language;
 }
 
 static void replace_buttons_in_string(std::string &target)

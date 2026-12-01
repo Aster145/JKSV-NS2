@@ -412,7 +412,7 @@ void JKSV::render_base()
     static constexpr int TRANS_Y    = 680;
     static constexpr int BUILD_SIZE = 14;
 
-    static constexpr std::string_view TITLE_TEXT = "JKSV-NS2  1.0.1";
+    static constexpr std::string_view TITLE_TEXT = "JKSV-NS2  1.0.2";
 
     // Top and bottom framing lines.
     sdl::render_line(sdl::Texture::Null, LINE_X_BEGIN, LINE_A_Y, LINE_X_END, LINE_A_Y, colors::WHITE);

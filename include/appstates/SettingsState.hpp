@@ -46,6 +46,9 @@ class SettingsState final : public BaseState
         /// @brief Runs a routine to update the menu strings for the menu.
         void update_menu_options();
 
+        /// @brief Formats the display text for a setting ID.
+        std::string format_option(int setting);
+
         /// @brief Changes the current output directory of JKSV.
         void change_working_directory();
 

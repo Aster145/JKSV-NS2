@@ -1,4 +1,9 @@
 {
+    "InterfaceLanguage": [
+        "0: Menüsprache: %s",
+        "1: Mit [A] zwischen Systemsprache, 简体中文, English und 日本語 wechseln. JKSV danach neu starten.",
+        "2: Systemsprache"
+    ],
     "AppletMode": [
         "0: *Warnung*: Applet-Modus erkannt. Unerwartetes Verhalten kann auftreten!"
     ],

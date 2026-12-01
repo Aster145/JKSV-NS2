@@ -62,7 +62,7 @@ void config::ConfigContext::initialize()
     m_configMap[config::keys::TITLE_SORT_TYPE]         = 0;
     m_configMap[config::keys::JKSM_TEXT_MODE]          = 0;
     m_configMap[config::keys::FORCE_ENGLISH]           = 0;
-    m_configMap[config::keys::INTERFACE_LANGUAGE]      = config::language::SIMPLIFIED_CHINESE;
+    m_configMap[config::keys::INTERFACE_LANGUAGE]      = config::language::SYSTEM;
     m_configMap[config::keys::SHOW_DEVICE_USER]        = 1;
     m_configMap[config::keys::SHOW_BCAT_USER]          = 0;
     m_configMap[config::keys::SHOW_CACHE_USER]         = 0;
@@ -224,7 +224,7 @@ bool config::ConfigContext::load_config_file()
             const bool valid =
                 json_object_is_type(value, json_type_int) && language >= 0 && language < config::language::COUNT;
             m_configMap[config::keys::INTERFACE_LANGUAGE] =
-                valid ? static_cast<uint8_t>(language) : config::language::SIMPLIFIED_CHINESE;
+                valid ? static_cast<uint8_t>(language) : config::language::SYSTEM;
         }
         else { m_configMap[key] = json_object_get_uint64(value); }
 
